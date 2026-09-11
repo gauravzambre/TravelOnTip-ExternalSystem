@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core"
+	xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+	
+	<flow name="travelontip-externalsystemFlow" doc:id="814581e9-7e5b-4af8-97ca-33bafb0519fb" >
+		<http:listener doc:name="Listener" doc:id="500de940-27f3-4b59-bbb8-d62b2c9412e4" config-ref="HTTP_Listener_config" path="${http.listener.path}">
+			<http:error-response statusCode="#[vars.statusCode as Number]">
+				<http:body ><![CDATA[#[vars.errorMsg default "Critical error"]]]></http:body>
+			</http:error-response>
+		</http:listener>
+		<ee:transform doc:name="Transform Message" doc:id="2e805a74-6d6d-45c0-846c-85b782ea28e1">
+			<ee:message>
+				<ee:set-payload><![CDATA[%dw 2.0
+output application/json
+---
+{
+}]]></ee:set-payload>
+			</ee:message>
+			<ee:variables>
+				<ee:set-variable variableName="transactionId" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes.headers.transactionId]]></ee:set-variable>
+				<ee:set-variable variableName="serviceType" ><![CDATA[%dw 2.0
+output application/java
+---
+attributes.uriParams.serviceType]]></ee:set-variable>
+			</ee:variables>
+		</ee:transform>
+		<logger level="INFO" doc:name="Logger" doc:id="be16d2ac-9aa7-4163-a342-6762759db6c8" message="Request Received for TravelOnTip External System for TransactionId #[vars.transactionId]"/>
+		<choice doc:name="Choice" doc:id="ba2770df-74be-4779-8fdc-9e8c22eb2bf0" >
+			<when expression='#[vars.serviceType == "routes"]'>
+				<logger level="INFO" doc:name="Logger" doc:id="450545e6-4d4d-413b-b61c-0b207d4f8ad5" message="Routes flow called for TravelOnTip External System for TransactionId #[vars.transactionId]"/>
+				<flow-ref doc:name="Flow Reference" doc:id="26556447-5431-4b89-94fa-dc25859186f2" name="TravelOnTip-GetRoutes-ImplementationSub_Flow"/>
+			</when>
+			<when expression="#[vars.serviceType == 'schedules']">
+				<logger level="INFO" doc:name="Logger" doc:id="89ab2c53-e05c-4574-aa90-b25cc1a184b2" message="Schedules flow called for TravelOnTip External System for TransactionId #[vars.transactionId]"/>
+				<flow-ref doc:name="Flow Reference" doc:id="3c683b39-9959-449a-a111-b1cbd39b8cf7" name="TravelOnTip-GetSchedules-ImplementationSub_Flow"/>
+			</when>
+			<otherwise >
+				<logger level="INFO" doc:name="Logger" doc:id="77668d9c-da44-472e-b51f-3e1debf804d2" message="URI Parameter is not correct for TravelOnTip External System for TransactionId #[vars.transactionId]"/>
+			</otherwise>
+		</choice>
+		<logger level="INFO" doc:name="Logger" doc:id="c5113dac-2184-4fd8-8d36-fd86dfc7bdcf" message="Response sent  for TravelOnTip External System  for TransactionId #[vars.transactionId]"/>
+		<error-handler >
+			<on-error-propagate enableNotifications="true" logException="true" doc:name="On Error Propagate" doc:id="94223242-4d96-4cc1-822e-698172b9f396" >
+				<logger level="INFO" doc:name="Logger" doc:id="817396c7-b072-4f1f-9445-111d5618dc5b" message="Error Occured for TravelOnTip External System for TransactionId #[vars.transactionId] reason: #[error.errorMessage] error Type: #[error.errorType]"/>
+				<ee:transform doc:name="Transform Message" doc:id="9f9f6063-f9de-416b-baf2-a584f169a4e6" >
+					<ee:message >
+					</ee:message>
+					<ee:variables >
+						<ee:set-variable variableName="statusCode" ><![CDATA[%dw 2.0
+output application/json
+---
+500
+]]></ee:set-variable>
+						<ee:set-variable variableName="errorMsg" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+    statusCode: "XE1023",
+    errorMessage: "Error in TravelOnTrip system"
+}]]></ee:set-variable>
+					</ee:variables>
+				</ee:transform>
+			</on-error-propagate>
+		</error-handler>
+	</flow>
+</mule>
