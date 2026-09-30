@@ -6,10 +6,10 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="
 http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
 http://www.mulesoft.org/schema/mule/db http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd">
-	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="729f2356-7e3e-497d-983a-b39e7c149e89" >
+	<http:listener-config name="HTTP_Global_Listener_for_travelOntip" doc:name="HTTP Listener config" doc:id="729f2356-7e3e-497d-983a-b39e7c149e89" >
 		<http:listener-connection host="${http.listener.host}" port="${http.listener.port}" />
 	</http:listener-config>
-	<configuration-properties doc:name="Configuration properties" doc:id="4c0cd1aa-fb6e-431b-ac42-257973b86fde" file="config\local.yaml" />
+	<configuration-properties doc:name="Configuration properties" doc:id="4c0cd1aa-fb6e-431b-ac42-257973b86fde" file="config/${MULE_ENV}.yaml" />
 	<db:config name="Database_Config" doc:name="Database Config" doc:id="543f2a3f-8ebe-413b-a4a4-929f52e6befc" >
 		<db:oracle-connection host="${db.oracle.host}" port="#[p('db.oracle.port') as Number]" user="${db.oracle.username}" password="${db.oracle.password}" serviceName="${db.oracle.service}" />
 	</db:config>

@@ -7,7 +7,7 @@ http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/htt
 http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
 	
 	<flow name="travelontip-externalsystemFlow" doc:id="814581e9-7e5b-4af8-97ca-33bafb0519fb" >
-		<http:listener doc:name="Listener" doc:id="500de940-27f3-4b59-bbb8-d62b2c9412e4" config-ref="HTTP_Listener_config" path="${http.listener.path}">
+		<http:listener doc:name="Listener" doc:id="500de940-27f3-4b59-bbb8-d62b2c9412e4" config-ref="HTTP_Global_Listener_for_travelOntip" path="${http.listener.path}">
 			<http:error-response statusCode="#[vars.statusCode as Number]">
 				<http:body ><![CDATA[#[vars.errorMsg default "Critical error"]]]></http:body>
 			</http:error-response>
